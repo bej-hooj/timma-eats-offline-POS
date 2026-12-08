@@ -82,6 +82,7 @@ class KioskCounterScreen extends StatelessWidget {
             onRetryPrint: onRetryPrint,
             onDone: onDone,
             paymentCodes: paymentCodes,
+            compact: sideBySide && height < _compactBelow,
             crossAxisAlignment: sideBySide
                 ? CrossAxisAlignment.start
                 : CrossAxisAlignment.center,
@@ -123,6 +124,12 @@ class KioskCounterScreen extends StatelessWidget {
   /// Roughly what the stacked layout needs before it starts pushing its own
   /// actions off the bottom. Below this the side-by-side layout takes over.
   static const double _stackedNeeds = 620;
+
+  /// Owner, 2026-12-08: *Nouvelle commande* must never need a scroll. With the
+  /// MTN box, a 411 dp screen (the Samsung) pushed it off the bottom; below
+  /// this height the details column drops « Merci ! » and puts reprint and
+  /// *Nouvelle commande* on one row. The GM92 (617 dp) keeps the full layout.
+  static const double _compactBelow = 480;
 
   /// The ticket number's type size for the height this screen actually got.
   ///
@@ -248,6 +255,7 @@ class _Details extends StatelessWidget {
     required this.onRetryPrint,
     required this.onDone,
     required this.paymentCodes,
+    required this.compact,
     required this.crossAxisAlignment,
   });
 
@@ -256,6 +264,7 @@ class _Details extends StatelessWidget {
   final VoidCallback onRetryPrint;
   final VoidCallback onDone;
   final List<KioskPaymentCode> paymentCodes;
+  final bool compact;
   final CrossAxisAlignment crossAxisAlignment;
 
   @override
@@ -264,11 +273,19 @@ class _Details extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final Color on = theme.colorScheme.onPrimary;
     final bool stacked = crossAxisAlignment == CrossAxisAlignment.center;
+    final Widget newOrder = OutlinedButton(
+      onPressed: onDone,
+      style: OutlinedButton.styleFrom(
+        side: BorderSide(color: on, width: 2),
+        foregroundColor: on,
+      ),
+      child: Text(l10n.kioskCounterNewOrder),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: crossAxisAlignment,
       children: <Widget>[
-        if (!stacked)
+        if (!stacked && !compact)
           Text(
             l10n.kioskCounterThanks,
             style: theme.textTheme.titleLarge?.copyWith(color: on),
@@ -293,21 +310,29 @@ class _Details extends StatelessWidget {
           KioskMobileMoneyPanel(
             codes: paymentCodes,
             amount: placed.order.total,
-            foreground: on,
             crossAxisAlignment: crossAxisAlignment,
           ),
         ],
         const SizedBox(height: KioskScale.gapMd),
-        _SlipStatus(printState: printState, onRetryPrint: onRetryPrint),
-        const SizedBox(height: KioskScale.gapMd),
-        OutlinedButton(
-          onPressed: onDone,
-          style: OutlinedButton.styleFrom(
-            side: BorderSide(color: on, width: 2),
-            foregroundColor: on,
-          ),
-          child: Text(l10n.kioskCounterNewOrder),
+        _SlipStatus(
+          printState: printState,
+          onRetryPrint: onRetryPrint,
+          showRetry: !compact,
         ),
+        const SizedBox(height: KioskScale.gapMd),
+        if (compact)
+          Wrap(
+            spacing: KioskScale.gapMd,
+            runSpacing: KioskScale.gap,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: <Widget>[
+              newOrder,
+              if (printState == KioskPrintState.failed)
+                _RetryButton(onRetryPrint: onRetryPrint, iconOnly: true),
+            ],
+          )
+        else
+          newOrder,
       ],
     );
   }
@@ -320,10 +345,18 @@ class _Details extends StatelessWidget {
 /// worth screen space, and the failure carries the recovery — reprint — beside
 /// the number they can still show at the counter.
 class _SlipStatus extends StatelessWidget {
-  const _SlipStatus({required this.printState, required this.onRetryPrint});
+  const _SlipStatus({
+    required this.printState,
+    required this.onRetryPrint,
+    this.showRetry = true,
+  });
 
   final KioskPrintState printState;
   final VoidCallback onRetryPrint;
+
+  /// False on a short screen, where the reprint sits beside *Nouvelle
+  /// commande* instead of under this line.
+  final bool showRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -361,18 +394,51 @@ class _SlipStatus extends StatelessWidget {
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium?.copyWith(color: on),
             ),
-            const SizedBox(height: KioskScale.gap),
-            TextButton.icon(
-              onPressed: onRetryPrint,
-              icon: Icon(Icons.print_outlined, color: on),
-              label: Text(
-                l10n.kioskPrintRetry,
-                style: theme.textTheme.titleMedium?.copyWith(color: on),
-              ),
-            ),
+            if (showRetry) ...<Widget>[
+              const SizedBox(height: KioskScale.gap),
+              _RetryButton(onRetryPrint: onRetryPrint),
+            ],
           ],
         );
     }
+  }
+}
+
+class _RetryButton extends StatelessWidget {
+  const _RetryButton({required this.onRetryPrint, this.iconOnly = false});
+
+  final VoidCallback onRetryPrint;
+
+  /// On a short screen the label does not fit beside *Nouvelle commande*: the
+  /// printer icon alone, outlined like its neighbour, with the label kept as
+  /// the tooltip and the screen-reader name.
+  final bool iconOnly;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ThemeData theme = Theme.of(context);
+    final Color on = theme.colorScheme.onPrimary;
+    if (iconOnly) {
+      return IconButton.outlined(
+        onPressed: onRetryPrint,
+        tooltip: l10n.kioskPrintRetry,
+        iconSize: KioskScale.titleSize,
+        style: IconButton.styleFrom(
+          side: BorderSide(color: on, width: 2),
+          foregroundColor: on,
+        ),
+        icon: Icon(Icons.print_outlined, color: on),
+      );
+    }
+    return TextButton.icon(
+      onPressed: onRetryPrint,
+      icon: Icon(Icons.print_outlined, color: on),
+      label: Text(
+        l10n.kioskPrintRetry,
+        style: theme.textTheme.titleMedium?.copyWith(color: on),
+      ),
+    );
   }
 }
 

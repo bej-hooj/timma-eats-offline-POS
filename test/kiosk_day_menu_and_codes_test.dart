@@ -159,7 +159,6 @@ void main() {
     await tester.pumpWidget(
       host(
         const KioskMobileMoneyPanel(
-          foreground: Colors.black,
           amount: 5500,
           codes: <KioskPaymentCode>[
             KioskPaymentCode(
@@ -184,7 +183,6 @@ void main() {
     await tester.pumpWidget(
       host(
         const KioskMobileMoneyPanel(
-          foreground: Colors.black,
           amount: 5500,
           codes: <KioskPaymentCode>[
             KioskPaymentCode(

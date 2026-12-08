@@ -527,7 +527,21 @@ void main() {
 
       // Both the way out and the print recovery are built at every size.
       expect(find.text('Nouvelle commande'), findsOneWidget, reason: '$size');
-      expect(find.text('Réimprimer'), findsOneWidget, reason: '$size');
+      // Owner, 2026-12-08: under 480 dp the reprint is the printer icon
+      // beside *Nouvelle commande* (label kept as tooltip), so neither needs a
+      // scroll; taller screens keep the labelled button.
+      final bool compact =
+          expectSideBySide && screenHeightOf(size, ratio) < 480;
+      expect(
+        compact ? find.byTooltip('Réimprimer') : find.text('Réimprimer'),
+        findsOneWidget,
+        reason: '$size',
+      );
+      expect(
+        find.text('Merci !'),
+        compact ? findsNothing : findsOneWidget,
+        reason: 'compact drops the thanks line at $size',
+      );
 
       // ⚠ Structural, not pixel-positional. Whether a widget lands above the
       // fold cannot be measured in this harness: the substituted fixed-width

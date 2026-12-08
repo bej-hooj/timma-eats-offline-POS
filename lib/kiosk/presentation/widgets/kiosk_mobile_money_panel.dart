@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pos_cloud/pos_cloud.dart';
+import 'package:timma_kiosk/design/app_tokens.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../branch_config/mtn_momo_ussd.dart';
@@ -21,7 +22,6 @@ class KioskMobileMoneyPanel extends StatelessWidget {
     super.key,
     required this.codes,
     required this.amount,
-    required this.foreground,
     this.crossAxisAlignment = CrossAxisAlignment.center,
   });
 
@@ -30,8 +30,13 @@ class KioskMobileMoneyPanel extends StatelessWidget {
   /// The ticket total in whole XAF, dialled into the MTN USSD string.
   final int amount;
 
-  /// The colour the panel's text uses — it sits on the brand-green screen.
-  final Color foreground;
+  /// Owner, 2026-12-08: "so it gets well seen" — the panel is a WHITE card
+  /// with brand-green text in the plain heading font (Poppins), standing out
+  /// from the green counter screen and its beige text. The USSD string never
+  /// uses the bubbly display face: `*`, `4` and `9` must read unambiguously.
+  static const Color _card = AppColors.surface;
+  static const Color _ink = AppColors.primary;
+
   final CrossAxisAlignment crossAxisAlignment;
 
   static String providerName(AppLocalizations l10n, String provider) =>
@@ -55,7 +60,7 @@ class KioskMobileMoneyPanel extends StatelessWidget {
       key: const ValueKey<String>('kiosk-mobile-money'),
       padding: const EdgeInsets.all(KioskScale.gapMd),
       decoration: BoxDecoration(
-        border: Border.all(color: foreground.withValues(alpha: 0.6), width: 2),
+        color: _card,
         borderRadius: BorderRadius.circular(KioskScale.radius),
       ),
       child: Column(
@@ -70,7 +75,7 @@ class KioskMobileMoneyPanel extends StatelessWidget {
               l10n.kioskPayMobileTitle,
               textAlign: align,
               style: text.titleMedium?.copyWith(
-                color: foreground,
+                color: _ink,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -83,15 +88,22 @@ class KioskMobileMoneyPanel extends StatelessWidget {
               Text(
                 l10n.kioskPayMtnLead,
                 textAlign: align,
-                style: text.titleMedium?.copyWith(color: foreground),
+                style: text.titleMedium?.copyWith(
+                  color: _ink,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-              Text(
-                MtnMomoUssd.dial(merchantCode: code.code, amount: amount),
-                key: ValueKey<String>('kiosk-mtn-ussd-${code.code}'),
-                textAlign: align,
-                style: text.headlineMedium?.copyWith(
-                  color: foreground,
-                  fontWeight: FontWeight.w700,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  MtnMomoUssd.dial(merchantCode: code.code, amount: amount),
+                  key: ValueKey<String>('kiosk-mtn-ussd-${code.code}'),
+                  textAlign: align,
+                  maxLines: 1,
+                  style: text.titleLarge?.copyWith(
+                    color: _ink,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ] else
@@ -99,15 +111,13 @@ class KioskMobileMoneyPanel extends StatelessWidget {
                 '${providerName(l10n, code.provider)} — '
                 '${l10n.kioskPayMobileCode(code.code)}',
                 textAlign: align,
-                style: text.titleLarge?.copyWith(color: foreground),
+                style: text.titleLarge?.copyWith(color: _ink),
               ),
             if (code.holderName case final String name)
               Text(
                 l10n.kioskPayMobileHolder(name),
                 textAlign: align,
-                style: text.bodyLarge?.copyWith(
-                  color: foreground.withValues(alpha: 0.85),
-                ),
+                style: text.bodyLarge?.copyWith(color: _ink),
               ),
           ],
           if (hasOther) ...<Widget>[
@@ -115,9 +125,7 @@ class KioskMobileMoneyPanel extends StatelessWidget {
             Text(
               l10n.kioskPayMobileHint,
               textAlign: align,
-              style: text.bodyMedium?.copyWith(
-                color: foreground.withValues(alpha: 0.85),
-              ),
+              style: text.bodyMedium?.copyWith(color: _ink),
             ),
           ],
         ],
