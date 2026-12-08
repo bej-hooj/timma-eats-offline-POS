@@ -362,35 +362,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kioskWeekMenuClose => 'Close';
 
   @override
-  String get kioskPayMobileTitle =>
-      'No cash? Pay with Mobile Money or Orange Money';
-
-  @override
-  String get kioskPayMobileHint =>
-      'Dial the merchant code, then show the confirmation at the counter with your ticket.';
-
-  @override
-  String get kioskPayMobileProviderMtn => 'MTN Mobile Money';
-
-  @override
-  String get kioskPayMobileProviderOrange => 'Orange Money';
-
-  @override
-  String kioskPayMobileCode(String code) {
-    return 'Merchant code: $code';
-  }
-
-  @override
   String kioskPayMobileHolder(String name) {
     return 'Account name: $name';
   }
-
-  @override
-  String get kioskSlipMobileTitle => 'No cash? Pay by phone:';
 
   @override
   String get kioskPayMtnLead => 'To pay with MTN MoMo, dial';
 
   @override
   String get kioskSlipMtnLead => 'Pay with MTN MoMo, dial:';
+
+  @override
+  String get kioskPayOrangeLead => 'To pay with Orange Money, merchant code';
+
+  @override
+  String get kioskSlipOrangeLead => 'Orange Money, merchant code:';
 }

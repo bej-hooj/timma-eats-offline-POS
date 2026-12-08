@@ -21,7 +21,13 @@
   "kioskAttractStart": "Commencer",
   "kioskMenuTitle": "Notre carte",
   "kioskDailyMenuTitle": "Menu du jour —\n{date}",
-  "@kioskDailyMenuTitle": { "placeholders": { "date": { "type": "String" } } },
+  "@kioskDailyMenuTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "kioskDrinksTitle": "Boissons dispo",
   "kioskSoldOut": "Épuisé",
   "kioskAdd": "Ajouter",
@@ -135,7 +141,13 @@
   "kioskReplayConfirm": "Remettre les envois bloqués dans la file de synchronisation ? Ils seront renvoyés dans leur ordre d’origine.",
   "kioskReplayAction": "Relancer",
   "kioskReplayQueued": "{count, plural, =0{Aucun envoi à relancer.} =1{Un envoi remis en file.} other{{count} envois remis en file.}}",
-  "@kioskReplayQueued": { "placeholders": { "count": { "type": "int" } } },
+  "@kioskReplayQueued": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "kioskSlipWithout": "SANS {ingredient}",
   "@kioskSlipWithout": {
     "placeholders": {
@@ -217,18 +229,6 @@
   "kioskWeekMenuNotScheduled": "Pas cette semaine",
   "kioskWeekMenuToday": "Aujourd'hui",
   "kioskWeekMenuClose": "Fermer",
-  "kioskPayMobileTitle": "Pas d'espèces ? Payez par Mobile Money ou Orange Money",
-  "kioskPayMobileHint": "Composez le code marchand, puis montrez la confirmation à la caisse avec votre ticket.",
-  "kioskPayMobileProviderMtn": "MTN Mobile Money",
-  "kioskPayMobileProviderOrange": "Orange Money",
-  "kioskPayMobileCode": "Code marchand : {code}",
-  "@kioskPayMobileCode": {
-    "placeholders": {
-      "code": {
-        "type": "String"
-      }
-    }
-  },
   "kioskPayMobileHolder": "Au nom de : {name}",
   "@kioskPayMobileHolder": {
     "placeholders": {
@@ -237,7 +237,8 @@
       }
     }
   },
-  "kioskSlipMobileTitle": "Pas d'espèces ? Payez par :",
   "kioskPayMtnLead": "Pour payer par MTN MoMo, composez",
-  "kioskSlipMtnLead": "Payer par MTN MoMo, composez :"
+  "kioskSlipMtnLead": "Payer par MTN MoMo, composez :",
+  "kioskPayOrangeLead": "Pour payer par Orange Money, code marchand",
+  "kioskSlipOrangeLead": "Orange Money, code marchand :"
 }

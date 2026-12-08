@@ -21,7 +21,13 @@
   "kioskAttractStart": "Start",
   "kioskMenuTitle": "Our menu",
   "kioskDailyMenuTitle": "Daily menu —\n{date}",
-  "@kioskDailyMenuTitle": { "placeholders": { "date": { "type": "String" } } },
+  "@kioskDailyMenuTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "kioskDrinksTitle": "Drinks available",
   "kioskSoldOut": "Sold out",
   "kioskAdd": "Add",
@@ -135,7 +141,13 @@
   "kioskReplayConfirm": "Return quarantined uploads to the sync queue? They will be sent again in their original order.",
   "kioskReplayAction": "Retry uploads",
   "kioskReplayQueued": "{count, plural, =0{No uploads to retry.} =1{One upload queued.} other{{count} uploads queued.}}",
-  "@kioskReplayQueued": { "placeholders": { "count": { "type": "int" } } },
+  "@kioskReplayQueued": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "kioskSlipWithout": "NO {ingredient}",
   "@kioskSlipWithout": {
     "placeholders": {
@@ -217,13 +229,9 @@
   "kioskWeekMenuNotScheduled": "Not this week",
   "kioskWeekMenuToday": "Today",
   "kioskWeekMenuClose": "Close",
-  "kioskPayMobileTitle": "No cash? Pay with Mobile Money or Orange Money",
-  "kioskPayMobileHint": "Dial the merchant code, then show the confirmation at the counter with your ticket.",
-  "kioskPayMobileProviderMtn": "MTN Mobile Money",
-  "kioskPayMobileProviderOrange": "Orange Money",
-  "kioskPayMobileCode": "Merchant code: {code}",
   "kioskPayMobileHolder": "Account name: {name}",
-  "kioskSlipMobileTitle": "No cash? Pay by phone:",
   "kioskPayMtnLead": "To pay with MTN MoMo, dial",
-  "kioskSlipMtnLead": "Pay with MTN MoMo, dial:"
+  "kioskSlipMtnLead": "Pay with MTN MoMo, dial:",
+  "kioskPayOrangeLead": "To pay with Orange Money, merchant code",
+  "kioskSlipOrangeLead": "Orange Money, merchant code:"
 }

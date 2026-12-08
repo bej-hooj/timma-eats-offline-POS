@@ -698,47 +698,11 @@ abstract class AppLocalizations {
   /// **'Fermer'**
   String get kioskWeekMenuClose;
 
-  /// No description provided for @kioskPayMobileTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Pas d\'espèces ? Payez par Mobile Money ou Orange Money'**
-  String get kioskPayMobileTitle;
-
-  /// No description provided for @kioskPayMobileHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Composez le code marchand, puis montrez la confirmation à la caisse avec votre ticket.'**
-  String get kioskPayMobileHint;
-
-  /// No description provided for @kioskPayMobileProviderMtn.
-  ///
-  /// In fr, this message translates to:
-  /// **'MTN Mobile Money'**
-  String get kioskPayMobileProviderMtn;
-
-  /// No description provided for @kioskPayMobileProviderOrange.
-  ///
-  /// In fr, this message translates to:
-  /// **'Orange Money'**
-  String get kioskPayMobileProviderOrange;
-
-  /// No description provided for @kioskPayMobileCode.
-  ///
-  /// In fr, this message translates to:
-  /// **'Code marchand : {code}'**
-  String kioskPayMobileCode(String code);
-
   /// No description provided for @kioskPayMobileHolder.
   ///
   /// In fr, this message translates to:
   /// **'Au nom de : {name}'**
   String kioskPayMobileHolder(String name);
-
-  /// No description provided for @kioskSlipMobileTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Pas d\'espèces ? Payez par :'**
-  String get kioskSlipMobileTitle;
 
   /// No description provided for @kioskPayMtnLead.
   ///
@@ -751,6 +715,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Payer par MTN MoMo, composez :'**
   String get kioskSlipMtnLead;
+
+  /// No description provided for @kioskPayOrangeLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour payer par Orange Money, code marchand'**
+  String get kioskPayOrangeLead;
+
+  /// No description provided for @kioskSlipOrangeLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Orange Money, code marchand :'**
+  String get kioskSlipOrangeLead;
 }
 
 class _AppLocalizationsDelegate

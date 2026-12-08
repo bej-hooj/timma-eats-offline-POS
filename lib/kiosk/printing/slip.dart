@@ -5,7 +5,7 @@ import 'package:pos_core/pos_core.dart';
 import 'package:pos_link/pos_link.dart';
 
 import 'package:timma_kiosk/design/money_formatter.dart';
-import '../branch_config/mtn_momo_ussd.dart';
+import '../branch_config/payment_dial.dart';
 import 'escpos.dart';
 
 /// The printed slip.
@@ -28,11 +28,9 @@ class SlipLabels {
     required this.without,
     required this.groupLabel,
     required this.groupNone,
-    this.mobileMoneyTitle = '',
-    this.providerMtn = '',
-    this.providerOrange = '',
     this.holderPattern = '{name}',
     this.mtnLead = '',
+    this.orangeLead = '',
   });
 
   final String header;
@@ -61,22 +59,17 @@ class SlipLabels {
   /// same thing in two different situations.
   final String groupNone;
 
-  /// ECOSYSTEM §25.4 — the heading over the merchant codes, short enough for
-  /// one 32-column line.
-  final String mobileMoneyTitle;
-  final String providerMtn;
-  final String providerOrange;
-
   /// "Au nom de : {name}", placeholder intact (same rule as [without]).
   final String holderPattern;
 
-  /// Owner, 2026-12-08 — the line over the MTN USSD string, ≤ 32 columns.
+  /// Owner, 2026-12-08 — the default sentence over each provider's dial
+  /// string when the dashboard left it empty; ≤ 32 columns.
   final String mtnLead;
+  final String orangeLead;
 
-  String providerName(String provider) => switch (provider) {
-    KioskPaymentProvider.mtnMomo => providerMtn,
-    KioskPaymentProvider.orangeMoney => providerOrange,
-    _ => provider,
+  String defaultLead(String provider) => switch (provider) {
+    KioskPaymentProvider.mtnMomo => mtnLead,
+    _ => orangeLead,
   };
 }
 
@@ -264,36 +257,23 @@ abstract final class Slip {
     if (codes.isEmpty) {
       return const <List<int>>[];
     }
-    // Owner, 2026-12-08: MTN reads as one instruction with the ticket's amount
-    // in it; the heading stays only for the other providers' bare codes.
-    final bool hasOther = codes.any(
-      (KioskPaymentCode c) => c.provider != KioskPaymentProvider.mtnMomo,
-    );
+    // Owner, 2026-12-08: one instruction per code — the sentence (dashboard
+    // text, wrapped; else the default) and the string to dial with the
+    // ticket's amount in it, in bold.
     return <List<int>>[
       EscPos.align(0),
       ..._rule(),
-      if (hasOther) ...<List<int>>[
-        EscPos.bold(true),
-        EscPos.text(_clip(labels.mobileMoneyTitle)),
-        <int>[EscPos.lf],
-        EscPos.bold(false),
-      ],
       for (final KioskPaymentCode c in codes) ...<List<int>>[
-        if (c.provider == KioskPaymentProvider.mtnMomo) ...<List<int>>[
-          EscPos.text(_clip(labels.mtnLead)),
-          <int>[EscPos.lf],
-          EscPos.bold(true),
-          EscPos.text(
-            _clip(MtnMomoUssd.dial(merchantCode: c.code, amount: amount)),
-          ),
-          <int>[EscPos.lf],
-          EscPos.bold(false),
-        ] else ...<List<int>>[
-          // The CODE is the right-hand column, so like an amount it is never
-          // the part that gets truncated.
-          EscPos.text(_row(labels.providerName(c.provider), c.code)),
+        for (final String line in _wrap(
+          c.fill(c.instruction ?? labels.defaultLead(c.provider), amount),
+        )) ...<List<int>>[
+          EscPos.text(line),
           <int>[EscPos.lf],
         ],
+        EscPos.bold(true),
+        EscPos.text(_clip(PaymentDial.resolve(c, amount))),
+        <int>[EscPos.lf],
+        EscPos.bold(false),
         if (c.holderName case final String name) ...<List<int>>[
           EscPos.text(
             _clip('  ${labels.holderPattern.replaceFirst('{name}', name)}'),
@@ -304,6 +284,30 @@ abstract final class Slip {
       ..._rule(),
       EscPos.align(1),
     ];
+  }
+
+  /// Word-wraps [value] to [columns]; a single word longer than a line is cut.
+  static List<String> _wrap(String value) {
+    final List<String> lines = <String>[];
+    String current = '';
+    for (final String word in value.split(RegExp(r'\s+'))) {
+      if (word.isEmpty) {
+        continue;
+      }
+      final String next = current.isEmpty ? word : '$current $word';
+      if (next.length <= columns) {
+        current = next;
+      } else {
+        if (current.isNotEmpty) {
+          lines.add(current);
+        }
+        current = _clip(word);
+      }
+    }
+    if (current.isNotEmpty) {
+      lines.add(current);
+    }
+    return lines;
   }
 
   static String _clip(String value) =>

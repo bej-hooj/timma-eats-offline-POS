@@ -3,20 +3,24 @@ import 'package:pos_cloud/pos_cloud.dart';
 import 'package:timma_kiosk/design/app_tokens.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../branch_config/mtn_momo_ussd.dart';
+import '../../branch_config/payment_dial.dart';
 import '../../theme/kiosk_scale.dart';
 
 /// ECOSYSTEM §25.4 — "no cash? pay with mobile money", under the ticket code.
 ///
-/// Drawn only when the dashboard defined at least one active merchant code;
-/// with none, the caller does not build this at all — a heading over nothing
-/// would send a customer looking for a code that does not exist.
+/// Drawn only when the dashboard has at least one ACTIVE merchant code; with
+/// none, the caller does not build this at all. Unticking « Afficher sur la
+/// borne » in the dashboard therefore hides it within a minute.
+///
+/// Each code is one instruction (owner, 2026-12-08): a sentence and the string
+/// to dial, with the ticket's amount already in it, e.g.
+/// « Pour payer par MTN MoMo, composez » / `*126*4*99222549*5500#`.
+/// Both are editable per provider in the dashboard; empty means the defaults
+/// below (localized sentence, [PaymentDial] string).
 ///
 /// The customer pays from their own phone and shows the confirmation at the
-/// counter; the cashier checks it and settles the ticket as **cash** — the
-/// payment happens outside the system, so nothing here or on the server can
-/// verify it (owner decision, 2026-11-25).
-/// Nothing here touches money: it is information, read from the dashboard.
+/// counter; the cashier settles the ticket as **cash** — the payment happens
+/// outside the system, so nothing here can verify it (owner, 2026-11-25).
 class KioskMobileMoneyPanel extends StatelessWidget {
   const KioskMobileMoneyPanel({
     super.key,
@@ -27,23 +31,22 @@ class KioskMobileMoneyPanel extends StatelessWidget {
 
   final List<KioskPaymentCode> codes;
 
-  /// The ticket total in whole XAF, dialled into the MTN USSD string.
+  /// The ticket total in whole XAF, filled into `{montant}`.
   final int amount;
+  final CrossAxisAlignment crossAxisAlignment;
 
-  /// Owner, 2026-12-08: "so it gets well seen" — the panel is a WHITE card
-  /// with brand-green text in the plain heading font (Poppins), standing out
-  /// from the green counter screen and its beige text. The USSD string never
-  /// uses the bubbly display face: `*`, `4` and `9` must read unambiguously.
+  /// Owner, 2026-12-08: "so it gets well seen" — a WHITE card with brand-green
+  /// text in the plain heading font (Poppins), standing out from the green
+  /// counter screen. The dial string never uses the bubbly display face: `*`,
+  /// `4` and `9` must read unambiguously.
   static const Color _card = AppColors.surface;
   static const Color _ink = AppColors.primary;
 
-  final CrossAxisAlignment crossAxisAlignment;
-
-  static String providerName(AppLocalizations l10n, String provider) =>
+  /// The sentence when the dashboard left it empty, in the borne's language.
+  static String defaultInstruction(AppLocalizations l10n, String provider) =>
       switch (provider) {
-        KioskPaymentProvider.mtnMomo => l10n.kioskPayMobileProviderMtn,
-        KioskPaymentProvider.orangeMoney => l10n.kioskPayMobileProviderOrange,
-        _ => provider,
+        KioskPaymentProvider.mtnMomo => l10n.kioskPayMtnLead,
+        _ => l10n.kioskPayOrangeLead,
       };
 
   @override
@@ -53,9 +56,6 @@ class KioskMobileMoneyPanel extends StatelessWidget {
     final TextAlign align = crossAxisAlignment == CrossAxisAlignment.center
         ? TextAlign.center
         : TextAlign.start;
-    final bool hasOther = codes.any(
-      (KioskPaymentCode c) => c.provider != KioskPaymentProvider.mtnMomo,
-    );
     return Container(
       key: const ValueKey<String>('kiosk-mobile-money'),
       padding: const EdgeInsets.all(KioskScale.gapMd),
@@ -67,66 +67,39 @@ class KioskMobileMoneyPanel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: crossAxisAlignment,
         children: <Widget>[
-          // Owner, 2026-12-08: an MTN code reads as ONE instruction with the
-          // ticket's amount already in it — no heading, no hint. The heading
-          // and hint stay only for the other providers' bare codes.
-          if (hasOther) ...<Widget>[
+          for (final (int i, KioskPaymentCode code)
+              in codes.indexed) ...<Widget>[
+            if (i > 0) const SizedBox(height: KioskScale.gapMd),
             Text(
-              l10n.kioskPayMobileTitle,
+              code.fill(
+                code.instruction ?? defaultInstruction(l10n, code.provider),
+                amount,
+              ),
               textAlign: align,
               style: text.titleMedium?.copyWith(
                 color: _ink,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: KioskScale.gap),
-          ],
-          for (final (int i, KioskPaymentCode code)
-              in codes.indexed) ...<Widget>[
-            if (i > 0) const SizedBox(height: KioskScale.gap),
-            if (code.provider == KioskPaymentProvider.mtnMomo) ...<Widget>[
-              Text(
-                l10n.kioskPayMtnLead,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                PaymentDial.resolve(code, amount),
+                key: ValueKey<String>('kiosk-pay-dial-${code.provider}'),
                 textAlign: align,
-                style: text.titleMedium?.copyWith(
+                maxLines: 1,
+                style: text.titleLarge?.copyWith(
                   color: _ink,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  MtnMomoUssd.dial(merchantCode: code.code, amount: amount),
-                  key: ValueKey<String>('kiosk-mtn-ussd-${code.code}'),
-                  textAlign: align,
-                  maxLines: 1,
-                  style: text.titleLarge?.copyWith(
-                    color: _ink,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ] else
-              Text(
-                '${providerName(l10n, code.provider)} — '
-                '${l10n.kioskPayMobileCode(code.code)}',
-                textAlign: align,
-                style: text.titleLarge?.copyWith(color: _ink),
-              ),
+            ),
             if (code.holderName case final String name)
               Text(
                 l10n.kioskPayMobileHolder(name),
                 textAlign: align,
                 style: text.bodyLarge?.copyWith(color: _ink),
               ),
-          ],
-          if (hasOther) ...<Widget>[
-            const SizedBox(height: KioskScale.gap),
-            Text(
-              l10n.kioskPayMobileHint,
-              textAlign: align,
-              style: text.bodyMedium?.copyWith(color: _ink),
-            ),
           ],
         ],
       ),

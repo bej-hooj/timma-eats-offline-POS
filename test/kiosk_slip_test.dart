@@ -176,11 +176,9 @@ void main() {
           without: 'SANS {ingredient}',
           groupLabel: '{group} : {answer}',
           groupNone: 'AUCUN',
-          mobileMoneyTitle: 'Payer par :',
-          providerMtn: 'MTN Mobile Money',
-          providerOrange: 'Orange Money',
           holderPattern: 'Au nom de : {name}',
           mtnLead: 'Payer par MTN MoMo, composez :',
+          orangeLead: 'Orange Money, code marchand :',
         );
         final String slip = latin1.decode(
           Slip.build(
@@ -198,17 +196,22 @@ void main() {
               KioskPaymentCode(
                 provider: KioskPaymentProvider.orangeMoney,
                 code: '987654',
+                // Dashboard text, longer than one 32-column line: wrapped.
+                instruction:
+                    'Ou par Orange Money, avec le code marchand suivant :',
+                dial: '#150*47*{code}*{montant}#',
               ),
             ],
           ),
           allowInvalid: true,
         );
-        expect(slip, contains('Payer par :'));
-        // Owner, 2026-12-08: MTN prints the USSD string with the total in it.
+        // Owner, 2026-12-08: each code prints a sentence and the string to
+        // dial with the total in it.
         expect(slip, contains('Payer par MTN MoMo, composez :'));
         expect(slip, contains('*126*4*123456*${order().total}#'));
-        expect(slip, isNot(contains(_row32('MTN Mobile Money', '123456'))));
-        expect(slip, contains(_row32('Orange Money', '987654')));
+        expect(slip, contains('Ou par Orange Money, avec le'));
+        expect(slip, contains('code marchand suivant :'));
+        expect(slip, contains('#150*47*987654*${order().total}#'));
         expect(slip, contains('Au nom de : TIMMA EATS'));
       },
     );
@@ -222,8 +225,6 @@ void main() {
         without: 'SANS {ingredient}',
         groupLabel: '{group} : {answer}',
         groupNone: 'AUCUN',
-        mobileMoneyTitle: 'Payer par :',
-        providerMtn: 'MTN Mobile Money',
         mtnLead: 'Payer par MTN MoMo, composez :',
       );
       final String slip = latin1.decode(
@@ -242,7 +243,6 @@ void main() {
         ),
         allowInvalid: true,
       );
-      expect(slip, isNot(contains('Payer par :')));
       expect(slip, contains('*126*4*99222549*${order().total}#'));
     });
 
@@ -682,7 +682,3 @@ class _FakePrinter implements PrinterTransport {
   @override
   Future<int?> status() async => statusByte;
 }
-
-/// A 32-column row: left label, right value, padded between.
-String _row32(String left, String right) =>
-    '$left${' ' * (32 - left.length - right.length)}$right';
