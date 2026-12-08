@@ -147,15 +147,9 @@ class _KioskAttractScreenState extends State<KioskAttractScreen>
                             color: theme.colorScheme.onPrimary,
                           ),
                         ),
-                        const SizedBox(height: KioskScale.gap),
-                        Text(
-                          l10n.kioskTakeAway,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: theme.colorScheme.onPrimary.withValues(
-                              alpha: 0.75,
-                            ),
-                          ),
-                        ),
+                        // No « À emporter » line here (owner, 2026-12-08): the
+                        // cover reads title → call to action. The ticket still
+                        // prints it (kiosk_app.dart → takeAway).
                         SizedBox(height: breather),
                         FadeTransition(
                           opacity: Tween<double>(begin: 0.45, end: 1).animate(

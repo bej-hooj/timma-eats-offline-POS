@@ -68,6 +68,8 @@ void main() {
 
       expect(tester.takeException(), isNull, reason: 'overflow at $name');
       expect(find.text('Commandez ici'), findsOneWidget, reason: name);
+      // Owner, 2026-12-08: the cover no longer says « À emporter ».
+      expect(find.text('À emporter'), findsNothing, reason: name);
 
       // ⚠ **No assertion on the logo's rect here, deliberately.** One was
       // written and deleted the same minute: at the clamped mark size the
