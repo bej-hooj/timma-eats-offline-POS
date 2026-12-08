@@ -223,5 +223,7 @@
   "kioskPayMobileProviderOrange": "Orange Money",
   "kioskPayMobileCode": "Merchant code: {code}",
   "kioskPayMobileHolder": "Account name: {name}",
-  "kioskSlipMobileTitle": "No cash? Pay by phone:"
+  "kioskSlipMobileTitle": "No cash? Pay by phone:",
+  "kioskPayMtnLead": "To pay with MTN MoMo, dial",
+  "kioskSlipMtnLead": "Pay with MTN MoMo, dial:"
 }

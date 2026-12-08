@@ -5,6 +5,7 @@ import 'package:pos_core/pos_core.dart';
 import 'package:pos_link/pos_link.dart';
 
 import 'package:timma_kiosk/design/money_formatter.dart';
+import '../branch_config/mtn_momo_ussd.dart';
 import 'escpos.dart';
 
 /// The printed slip.
@@ -31,6 +32,7 @@ class SlipLabels {
     this.providerMtn = '',
     this.providerOrange = '',
     this.holderPattern = '{name}',
+    this.mtnLead = '',
   });
 
   final String header;
@@ -67,6 +69,9 @@ class SlipLabels {
 
   /// "Au nom de : {name}", placeholder intact (same rule as [without]).
   final String holderPattern;
+
+  /// Owner, 2026-12-08 — the line over the MTN USSD string, ≤ 32 columns.
+  final String mtnLead;
 
   String providerName(String provider) => switch (provider) {
     KioskPaymentProvider.mtnMomo => providerMtn,
@@ -145,7 +150,7 @@ abstract final class Slip {
        * The payment itself happens outside the system; the cashier records
        * the ticket as cash (owner decision, 2026-11-25).
        */
-      ..._mobileMoney(paymentCodes, labels),
+      ..._mobileMoney(paymentCodes, labels, order.total),
 
       EscPos.qr(code.payload),
       <int>[EscPos.lf],
@@ -254,22 +259,41 @@ abstract final class Slip {
   static List<List<int>> _mobileMoney(
     List<KioskPaymentCode> codes,
     SlipLabels labels,
+    int amount,
   ) {
     if (codes.isEmpty) {
       return const <List<int>>[];
     }
+    // Owner, 2026-12-08: MTN reads as one instruction with the ticket's amount
+    // in it; the heading stays only for the other providers' bare codes.
+    final bool hasOther = codes.any(
+      (KioskPaymentCode c) => c.provider != KioskPaymentProvider.mtnMomo,
+    );
     return <List<int>>[
       EscPos.align(0),
       ..._rule(),
-      EscPos.bold(true),
-      EscPos.text(_clip(labels.mobileMoneyTitle)),
-      <int>[EscPos.lf],
-      EscPos.bold(false),
-      for (final KioskPaymentCode c in codes) ...<List<int>>[
-        // The CODE is the right-hand column, so like an amount it is never
-        // the part that gets truncated.
-        EscPos.text(_row(labels.providerName(c.provider), c.code)),
+      if (hasOther) ...<List<int>>[
+        EscPos.bold(true),
+        EscPos.text(_clip(labels.mobileMoneyTitle)),
         <int>[EscPos.lf],
+        EscPos.bold(false),
+      ],
+      for (final KioskPaymentCode c in codes) ...<List<int>>[
+        if (c.provider == KioskPaymentProvider.mtnMomo) ...<List<int>>[
+          EscPos.text(_clip(labels.mtnLead)),
+          <int>[EscPos.lf],
+          EscPos.bold(true),
+          EscPos.text(
+            _clip(MtnMomoUssd.dial(merchantCode: c.code, amount: amount)),
+          ),
+          <int>[EscPos.lf],
+          EscPos.bold(false),
+        ] else ...<List<int>>[
+          // The CODE is the right-hand column, so like an amount it is never
+          // the part that gets truncated.
+          EscPos.text(_row(labels.providerName(c.provider), c.code)),
+          <int>[EscPos.lf],
+        ],
         if (c.holderName case final String name) ...<List<int>>[
           EscPos.text(
             _clip('  ${labels.holderPattern.replaceFirst('{name}', name)}'),

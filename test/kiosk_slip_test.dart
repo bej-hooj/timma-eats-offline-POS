@@ -180,6 +180,7 @@ void main() {
           providerMtn: 'MTN Mobile Money',
           providerOrange: 'Orange Money',
           holderPattern: 'Au nom de : {name}',
+          mtnLead: 'Payer par MTN MoMo, composez :',
         );
         final String slip = latin1.decode(
           Slip.build(
@@ -203,11 +204,47 @@ void main() {
           allowInvalid: true,
         );
         expect(slip, contains('Payer par :'));
-        expect(slip, contains(_row32('MTN Mobile Money', '123456')));
+        // Owner, 2026-12-08: MTN prints the USSD string with the total in it.
+        expect(slip, contains('Payer par MTN MoMo, composez :'));
+        expect(slip, contains('*126*4*123456*${order().total}#'));
+        expect(slip, isNot(contains(_row32('MTN Mobile Money', '123456'))));
         expect(slip, contains(_row32('Orange Money', '987654')));
         expect(slip, contains('Au nom de : TIMMA EATS'));
       },
     );
+
+    test('2026-12-08 — MTN alone: no heading, just the USSD instruction', () {
+      const SlipLabels labels = SlipLabels(
+        header: 'TIMMA',
+        payAtCounter: 'Payez à la caisse',
+        total: 'Total',
+        takeAway: 'À emporter',
+        without: 'SANS {ingredient}',
+        groupLabel: '{group} : {answer}',
+        groupNone: 'AUCUN',
+        mobileMoneyTitle: 'Payer par :',
+        providerMtn: 'MTN Mobile Money',
+        mtnLead: 'Payer par MTN MoMo, composez :',
+      );
+      final String slip = latin1.decode(
+        Slip.build(
+          order: order(),
+          lines: lines(),
+          labels: labels,
+          code: CollectionCode.forOrder(order(), secret: secret),
+          french: true,
+          paymentCodes: const <KioskPaymentCode>[
+            KioskPaymentCode(
+              provider: KioskPaymentProvider.mtnMomo,
+              code: '99222549',
+            ),
+          ],
+        ),
+        allowInvalid: true,
+      );
+      expect(slip, isNot(contains('Payer par :')));
+      expect(slip, contains('*126*4*99222549*${order().total}#'));
+    });
 
     test('§25.4 — no merchant code defined, no section on the slip', () {
       final String slip = latin1.decode(build(), allowInvalid: true);

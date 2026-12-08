@@ -330,6 +330,7 @@ SlipLabels _slipLabels(BuildContext context) {
     providerMtn: l10n.kioskPayMobileProviderMtn,
     providerOrange: l10n.kioskPayMobileProviderOrange,
     holderPattern: l10n.kioskPayMobileHolder('{name}'),
+    mtnLead: l10n.kioskSlipMtnLead,
   );
 }
 

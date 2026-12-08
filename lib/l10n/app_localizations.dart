@@ -739,6 +739,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pas d\'espèces ? Payez par :'**
   String get kioskSlipMobileTitle;
+
+  /// No description provided for @kioskPayMtnLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour payer par MTN MoMo, composez'**
+  String get kioskPayMtnLead;
+
+  /// No description provided for @kioskSlipMtnLead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer par MTN MoMo, composez :'**
+  String get kioskSlipMtnLead;
 }
 
 class _AppLocalizationsDelegate

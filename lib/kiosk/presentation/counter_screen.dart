@@ -292,6 +292,7 @@ class _Details extends StatelessWidget {
           const SizedBox(height: KioskScale.gapMd),
           KioskMobileMoneyPanel(
             codes: paymentCodes,
+            amount: placed.order.total,
             foreground: on,
             crossAxisAlignment: crossAxisAlignment,
           ),

@@ -152,7 +152,7 @@ void main() {
     expect(find.byIcon(Icons.restaurant_menu), findsNWidgets(2));
   });
 
-  testWidgets('the merchant panel shows each code and the holder', (
+  testWidgets('MTN reads as one USSD instruction with the ticket amount', (
     WidgetTester tester,
   ) async {
     await borneSize(tester);
@@ -160,9 +160,35 @@ void main() {
       host(
         const KioskMobileMoneyPanel(
           foreground: Colors.black,
+          amount: 5500,
           codes: <KioskPaymentCode>[
             KioskPaymentCode(
               provider: KioskPaymentProvider.mtnMomo,
+              code: '99222549',
+            ),
+          ],
+        ),
+      ),
+    );
+    // Owner, 2026-12-08: just this — no heading, no hint.
+    expect(find.text('Pour payer par MTN MoMo, composez'), findsOneWidget);
+    expect(find.text('*126*4*99222549*5500#'), findsOneWidget);
+    expect(find.textContaining('Pas d\'espèces'), findsNothing);
+    expect(find.textContaining('Composez le code marchand'), findsNothing);
+  });
+
+  testWidgets('another provider keeps its code, heading and holder', (
+    WidgetTester tester,
+  ) async {
+    await borneSize(tester);
+    await tester.pumpWidget(
+      host(
+        const KioskMobileMoneyPanel(
+          foreground: Colors.black,
+          amount: 5500,
+          codes: <KioskPaymentCode>[
+            KioskPaymentCode(
+              provider: KioskPaymentProvider.orangeMoney,
               code: '123456',
               holderName: 'TIMMA Eats',
             ),
@@ -171,7 +197,8 @@ void main() {
       ),
     );
     expect(find.textContaining('123456'), findsOneWidget);
-    expect(find.textContaining('MTN Mobile Money'), findsOneWidget);
+    expect(find.textContaining('Orange Money —'), findsOneWidget);
     expect(find.textContaining('TIMMA Eats'), findsOneWidget);
+    expect(find.textContaining('*126*4*'), findsNothing);
   });
 }

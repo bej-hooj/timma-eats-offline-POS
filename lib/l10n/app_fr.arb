@@ -237,5 +237,7 @@
       }
     }
   },
-  "kioskSlipMobileTitle": "Pas d'espèces ? Payez par :"
+  "kioskSlipMobileTitle": "Pas d'espèces ? Payez par :",
+  "kioskPayMtnLead": "Pour payer par MTN MoMo, composez",
+  "kioskSlipMtnLead": "Payer par MTN MoMo, composez :"
 }

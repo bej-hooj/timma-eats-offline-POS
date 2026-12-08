@@ -392,4 +392,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get kioskSlipMobileTitle => 'Pas d\'espèces ? Payez par :';
+
+  @override
+  String get kioskPayMtnLead => 'Pour payer par MTN MoMo, composez';
+
+  @override
+  String get kioskSlipMtnLead => 'Payer par MTN MoMo, composez :';
 }
