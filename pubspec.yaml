@@ -2,7 +2,7 @@ name: timma_kiosk
 description: >-
   The TIMMA self-order kiosk. A customer-facing tablet at the door that is ALSO the store hub: it holds the shift's truth in SQLite and is the only device that talks to Supabase (ECOSYSTEM §23).
 publish_to: 'none'
-version: 1.0.8+2019
+version: 1.0.9+2020
 
 environment:
   sdk: ^3.12.2
@@ -39,22 +39,22 @@ dependencies:
     git:
       url: https://github.com/bej-hooj/timmaeat-app-flutter.git
       path: packages/pos_core
-      ref: f29611d860117fce539a91d584d555cef5c2c272
+      ref: fe25c42758a7d8b384713449fe0ef868c4fba7e2
   pos_link:
     git:
       url: https://github.com/bej-hooj/timmaeat-app-flutter.git
       path: packages/pos_link
-      ref: f29611d860117fce539a91d584d555cef5c2c272
+      ref: fe25c42758a7d8b384713449fe0ef868c4fba7e2
   pos_link_flutter:
     git:
       url: https://github.com/bej-hooj/timmaeat-app-flutter.git
       path: packages/pos_link_flutter
-      ref: f29611d860117fce539a91d584d555cef5c2c272
+      ref: fe25c42758a7d8b384713449fe0ef868c4fba7e2
   pos_cloud:
     git:
       url: https://github.com/bej-hooj/timmaeat-app-flutter.git
       path: packages/pos_cloud
-      ref: f29611d860117fce539a91d584d555cef5c2c272
+      ref: fe25c42758a7d8b384713449fe0ef868c4fba7e2
 
   # The native SQLite pos_core opens. Its own pubspec says this belongs in "the
   # two APPS' pubspecs" — this is one of the two.

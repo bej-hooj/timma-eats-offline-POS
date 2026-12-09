@@ -369,18 +369,18 @@ class _KioskWithHub extends ConsumerStatefulWidget {
 class _KioskWithHubState extends ConsumerState<_KioskWithHub> {
   Timer? _clean;
 
-  /// Finished orders the dashboard already holds are kept this long on the
-  /// borne, then cleaned (owner, 2026-12-09: the borne must stay within its
-  /// capacity). See `PosStore.pruneSettledOrders` for what is never touched.
-  static const Duration _keepSettled = Duration(days: 3);
-
   void _cleanSettled() {
     try {
       final int gone = ref
           .read(kioskEngineProvider)
           .store
           .pruneSettledOrders(
-            olderThan: DateTime.now().toUtc().subtract(_keepSettled),
+            // Dashboard → Paramètres « Historique gardé sur la borne »,
+            // 48 h by default (owner, 2026-12-09). See
+            // `PosStore.pruneSettledOrders` for what is never touched.
+            olderThan: DateTime.now().toUtc().subtract(
+              ref.read(kioskBranchConfigProvider).settledHistory,
+            ),
           );
       if (gone > 0) {
         debugPrint('[Store] cleaned $gone settled order(s)');
@@ -401,7 +401,7 @@ class _KioskWithHubState extends ConsumerState<_KioskWithHub> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _cleanSettled());
-    _clean = Timer.periodic(const Duration(hours: 6), (_) => _cleanSettled());
+    _clean = Timer.periodic(const Duration(hours: 1), (_) => _cleanSettled());
     // ⚠ **The kiosk IS the hub, from the moment it opens** — not from the moment
     // a manager visits a screen. The hub used to start only inside the manager
     // screen, so after any restart the kitchen was orphaned until somebody went

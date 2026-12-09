@@ -22,6 +22,12 @@ class KioskBranchConfig {
       _sync?.paymentCodes() ?? const <KioskPaymentCode>[];
 
   KioskDayMenu get dayMenu => _sync?.dayMenu() ?? KioskDayMenu.none;
+
+  /// How long settled orders stay on this borne — the dashboard's
+  /// « Historique gardé sur la borne », 48 h until the borne has heard it.
+  Duration get settledHistory =>
+      _sync?.settledHistory() ??
+      const Duration(hours: defaultSettledHistoryHours);
 }
 
 final Provider<KioskBranchConfig> kioskBranchConfigProvider =
