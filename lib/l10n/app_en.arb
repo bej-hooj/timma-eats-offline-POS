@@ -212,6 +212,7 @@
   "kioskManagerPairWaiting": "Waiting for a kitchen",
   "kioskManagerPairWaitingBody": "On the kitchen tablet, tap “Pair with one tap”.",
   "kioskManagerPairCodeFallback": "Or type this code on the kitchen",
+  "kioskManagerPairOneCodeOneKitchen": "One code pairs ONE kitchen only. As soon as it is paired, a new code appears here for the next one.",
   "kioskDishIngredients": "INGREDIENTS",
   "kioskDishAllergens": "Contains",
   "kioskDishWithout": "No {name}",

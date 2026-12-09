@@ -638,6 +638,12 @@ abstract class AppLocalizations {
   /// **'Ou saisissez ce code sur la cuisine'**
   String get kioskManagerPairCodeFallback;
 
+  /// No description provided for @kioskManagerPairOneCodeOneKitchen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un code n\'apparie qu\'UNE seule cuisine. Dès qu\'elle est appariée, un nouveau code s\'affiche ici pour la suivante.'**
+  String get kioskManagerPairOneCodeOneKitchen;
+
   /// No description provided for @kioskDishIngredients.
   ///
   /// In fr, this message translates to:

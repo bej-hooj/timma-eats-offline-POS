@@ -376,10 +376,16 @@ class _KioskWithHubState extends ConsumerState<_KioskWithHub> {
           .store
           .pruneSettledOrders(
             // Dashboard → Paramètres « Historique gardé sur la borne »,
-            // 48 h by default (owner, 2026-12-09). See
+            // 2 h by default (owner, 2026-12-09). See
             // `PosStore.pruneSettledOrders` for what is never touched.
+            // Finished AND sent: gone 2 h after it ended (the kitchen grace),
+            // except today's paid sales, kept for « Clôture de caisse ».
             olderThan: DateTime.now().toUtc().subtract(
               ref.read(kioskBranchConfigProvider).settledHistory,
+            ),
+            keepPaidLocalSince: doualaDayStart(DateTime.now().toUtc()),
+            envelopesOlderThan: DateTime.now().toUtc().subtract(
+              const Duration(days: 2),
             ),
           );
       if (gone > 0) {
@@ -401,7 +407,7 @@ class _KioskWithHubState extends ConsumerState<_KioskWithHub> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _cleanSettled());
-    _clean = Timer.periodic(const Duration(hours: 1), (_) => _cleanSettled());
+    _clean = Timer.periodic(const Duration(minutes: 15), (_) => _cleanSettled());
     // ⚠ **The kiosk IS the hub, from the moment it opens** — not from the moment
     // a manager visits a screen. The hub used to start only inside the manager
     // screen, so after any restart the kitchen was orphaned until somebody went

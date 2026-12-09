@@ -330,6 +330,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kioskManagerPairCodeFallback => 'Or type this code on the kitchen';
 
   @override
+  String get kioskManagerPairOneCodeOneKitchen =>
+      'One code pairs ONE kitchen only. As soon as it is paired, a new code appears here for the next one.';
+
+  @override
   String get kioskDishIngredients => 'INGREDIENTS';
 
   @override

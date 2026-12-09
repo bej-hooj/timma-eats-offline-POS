@@ -361,6 +361,15 @@ class _PairingCodeCardState extends State<_PairingCodeCard> {
                 color: expired ? theme.colorScheme.error : AppColors.textMuted,
               ),
             ),
+            const SizedBox(height: KioskScale.gap),
+            // Owner, 2026-12-09: staff believed one code pairs every screen.
+            Text(
+              l10n.kioskManagerPairOneCodeOneKitchen,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             const SizedBox(height: KioskScale.gapMd),
             OutlinedButton(
               onPressed: widget.onDone,

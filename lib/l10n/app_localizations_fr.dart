@@ -334,6 +334,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ou saisissez ce code sur la cuisine';
 
   @override
+  String get kioskManagerPairOneCodeOneKitchen =>
+      'Un code n\'apparie qu\'UNE seule cuisine. Dès qu\'elle est appariée, un nouveau code s\'affiche ici pour la suivante.';
+
+  @override
   String get kioskDishIngredients => 'INGRÉDIENTS';
 
   @override

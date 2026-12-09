@@ -97,6 +97,7 @@ class HubController extends Notifier<HubState> {
   LanHubServer? _server;
   NsdHubDiscovery? _discovery;
   Timer? _poll;
+  bool _renewing = false;
   Timer? _addressWatch;
 
   /// What the socket actually bound to — `0.0.0.0`, every interface. Kept so
@@ -192,6 +193,20 @@ class HubController extends Notifier<HubState> {
         final int peers = live.connectedPeerCount;
         if (peers != state.pairedBoards) {
           state = state.copyWith(pairedBoards: peers);
+        }
+        // ⚠ A used code must not stay on screen (owner, 2026-12-09: 4
+        // cuisines to pair, the borne kept showing the spent code and the
+        // next cuisine was refused « no pairing in progress »). Once a
+        // cuisine has used it, the next code appears by itself, so the
+        // manager pairs the PC, the phone and both TVs one after another.
+        final DateTime? until = state.codeExpiresAt;
+        if (state.code != null &&
+            !live.pairingOpen &&
+            !_renewing &&
+            until != null &&
+            DateTime.now().toUtc().isBefore(until)) {
+          _renewing = true;
+          unawaited(beginPairing().whenComplete(() => _renewing = false));
         }
         // Polled on the same tick as the peer count rather than through a
         // second stream: the manager screen already wakes once a second, and
@@ -324,7 +339,9 @@ class HubController extends Notifier<HubState> {
     }
     try {
       await live.approvePairing(requestId);
-      state = state.copyWith(clearCode: true, clearError: true);
+      state = state.copyWith(clearError: true);
+      // A fresh window for the next cuisine (see the poll above).
+      await beginPairing();
     } on Object {
       state = state.copyWith(error: HubErrorCode.pairingFailed);
     }
